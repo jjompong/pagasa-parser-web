@@ -69,6 +69,7 @@ export class PagasaParserWeb {
         this.log.info(`Server started at ${new Date().toUTCString()}`);
 
         this.app = express();
+        this.app.disable("x-powered-by");
 
         // Middleware
         this.app.use(bodyParser.urlencoded({ extended: true }));
@@ -128,7 +129,10 @@ export class PagasaParserWeb {
             ApiEndpoint.transform(FormatWikipediaEndpoint.i)
         );
 
-        this.app.post("/api/v1/debug/decrypt", ApiEndpoint.transform(DebugDecryptEndpoint.i));
+        // Turns error digests back into full error details, so never serve it publicly.
+        if (process.env.NODE_ENV === "development") {
+            this.app.post("/api/v1/debug/decrypt", ApiEndpoint.transform(DebugDecryptEndpoint.i));
+        }
         this.app.get("/api/v1/meta/licenses", ApiEndpoint.transform(MetaLicensesEndpoint.i));
 
         this.server = this.app.listen(process.env.PORT ?? 12464, () => {
