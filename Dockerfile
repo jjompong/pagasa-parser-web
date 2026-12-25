@@ -55,7 +55,8 @@ ENV PARSER_IMAGE_REF=$PARSER_IMAGE_REF
 
 # Install headless JRE. The app does not use npm, npx or corepack at runtime,
 # so remove them and the packages they bundle.
-RUN apk add --no-cache openjdk17-jre-headless \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache openjdk17-jre-headless \
     && rm -r /usr/local/lib/node_modules \
     && rm /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 

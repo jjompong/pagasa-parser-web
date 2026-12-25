@@ -33,13 +33,13 @@
     },
     "homepage": "https://github.com/jjompong/pagasa-parser-web#readme",
     "dependencies": {
-        "@pagasa-parser/source-pdf": "git+https://github.com/jjompong/source-pdf.git#086232ca9b2525cc4164aab3f72c324f66802f42",
+        "@pagasa-parser/source-pdf": "git+https://github.com/jjompong/source-pdf.git#ece8d9a710cd7501d42afba159f07ccf150edcd1",
         "husky": "^7.0.4"
     },
     "devDependencies": {
         "cross-env": "^7.0.3"
     },
     "overrides": {
-        "axios": "^0.34.0"
+        "axios": "^0.36.0"
     }
 }
