@@ -10,5 +10,8 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
+    # Each parse starts two Java processes. Java sizes its heap from this limit.
+    mem_limit: 4g
+    pids_limit: 512
     tmpfs:
       - /tmp:rw,nosuid,nodev,size=256m

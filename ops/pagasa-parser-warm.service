@@ -5,8 +5,8 @@ Wants=docker.service network-online.target
 
 [Service]
 Type=oneshot
-User=dawn
-Group=dawn
+User=pagasa-warm
+Group=pagasa-warm
 Environment=PARSER_BASE_URL=http://127.0.0.1:12464/api/v1
 Environment=MAX_PARSE_PER_RUN=2
 StateDirectory=pagasa-warm

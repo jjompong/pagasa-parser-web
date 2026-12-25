@@ -2,7 +2,7 @@
 #                     BUILD IMAGE
 # ====================================================
 
-FROM node:22.23.4-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914 AS BUILD_IMAGE
+FROM node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS BUILD_IMAGE
 ENV NODE_ENV=development
 
 # Disable npm update message
@@ -48,14 +48,16 @@ RUN npm prune --workspaces --omit=dev
 #                       APP IMAGE
 # ====================================================
 
-FROM node:22.23.4-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914 AS APP_IMAGE
+FROM node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS APP_IMAGE
 ENV NODE_ENV=production
 ARG PARSER_IMAGE_REF=local
 ENV PARSER_IMAGE_REF=$PARSER_IMAGE_REF
 
-# Install headless JRE, disable npm update notice.
+# Install headless JRE. The app does not use npm, npx or corepack at runtime,
+# so remove them and the packages they bundle.
 RUN apk add --no-cache openjdk17-jre-headless \
-    && npm config set update-notifier false
+    && rm -r /usr/local/lib/node_modules \
+    && rm /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 
 # ====================================
 # Copy built files
@@ -73,7 +75,10 @@ COPY --from=BUILD_IMAGE /build/node_modules /app/node_modules
 # Start
 # ====================================
 
-ENV PORT 80
+ENV PORT=80
 EXPOSE 80
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD wget -q -O /dev/null "http://127.0.0.1:${PORT}/" || exit 1
 
 CMD [ "node", "build/PagasaParserWeb.js" ]
